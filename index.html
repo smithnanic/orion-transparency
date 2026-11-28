@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orion Brightness Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a field card. The chart is turned to match Orion's tilt in the sky right now;
+   you tap the stars you can see and the verdict sits directly under it.
+   A red-light switch keeps it usable at the telescope without spoiling night vision. */
+:root{
+  --bg:#f4f2ee; --panel:#ffffff; --panel-2:#f0ede6; --line:#d9d5cc; --ink:#1c1f26; --ink-2:#5b6170; --accent:#9a5b00; --good:#1f7a3d;
+  --star:#1c1f26; --line2:#b4b0a5; --sky:#fbfaf7;
+  --display:"Bodoni Moda","Didot","Times New Roman",serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Spline Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark; --bg:#090c13; --panel:#121724; --panel-2:#1a2132; --line:#2a3348; --ink:#dfe3ec; --ink-2:#98a2b8; --accent:#f0a93b; --good:#7bd88f; --star:#f2f4f8; --line2:#3d4861; --sky:#0c101a; }
+}
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#090c13; --panel:#121724; --panel-2:#1a2132; --line:#2a3348; --ink:#dfe3ec; --ink-2:#98a2b8; --accent:#f0a93b; --good:#7bd88f; --star:#f2f4f8; --line2:#3d4861; --sky:#0c101a; }
+:root.night, :root.night[data-theme]{ color-scheme:dark; --bg:#050000; --panel:#120303; --panel-2:#1c0505; --line:#3a0c0c; --ink:#ff5a4a; --ink-2:#c23a2e; --accent:#ff5a4a; --good:#ff8a7a; --star:#ff5a4a; --line2:#5a1611; --sky:#080000; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{margin:0;font:700 28px/1.1 var(--display);text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.sub{margin:6px 0 0;color:var(--ink-2);max-width:62ch}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{margin-top:18px;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:26px;align-items:start}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.where{margin:2px 4px 8px;font:500 13px/1.4 var(--mono);color:var(--ink-2)}
+.where b{color:var(--ink);font-weight:500}
+svg{display:block;width:100%;height:auto;background:var(--sky);border-radius:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.lab{font:500 11.5px var(--mono);fill:var(--ink-2);pointer-events:none}
+.lab.on{fill:var(--ink);font-weight:600}
+.dir{font:500 11px var(--mono);fill:var(--ink-2);letter-spacing:.08em}
+.st{fill:var(--star)}
+.hit{fill:transparent;pointer-events:none}
+#sky{cursor:pointer}
+.sel{fill:none;stroke:var(--accent);stroke-width:2}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 2px 2px}
+.tools button{font-size:14px;padding:5px 12px}
+#verdict{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--panel-2)}
+#verdict .big{font:600 21px/1.2 var(--body);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#verdict .big span{color:var(--good);font:600 40px/1 var(--body);font-variant-numeric:lining-nums tabular-nums}
+#verdict p{margin:6px 0 0;max-width:60ch}
+#verdict .warn{color:var(--accent)}
+h2{margin:0 0 8px;font:700 19px/1.2 var(--display)}
+section+section{margin-top:22px}
+ol,ul{margin:0;padding-left:20px;max-width:60ch}
+li+li{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.3 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+td:first-child{font:500 16px var(--mono);white-space:nowrap}
+.note{margin-top:22px;font-size:13px;color:var(--ink-2);max-width:66ch}
+@media (max-width:820px){ .grid{grid-template-columns:1fr} h1{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Orion <em>Brightness Guide</em></h1>
+    <button id="night" aria-pressed="false">Red light</button>
+  </header>
+  <p class="sub">Tap every star you can see with your eyes alone, and its name appears. The chart is turned to match how Orion sits in your sky right now.</p>
+  <div class="grid">
+    <div>
+      <div class="chart">
+        <p class="where" id="where"></p>
+        <svg id="sky" viewBox="0 0 440 440" role="img" aria-label="Chart of Orion. Tap the stars you can see."></svg>
+        <div class="tools">
+          <button id="bNow" aria-pressed="true">As I see it now</button>
+          <button id="bNorth" aria-pressed="false">North up</button>
+          <button id="bNums" aria-pressed="false">Show all magnitudes</button>
+          <button id="bClear">Clear my picks</button>
+        </div>
+      </div>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+    <div>
+      <section>
+        <h2>How to take the reading</h2>
+        <ol>
+          <li>Use your eyes alone. No binoculars and no telescope.</li>
+          <li>Stay away from bright screens and lights for ten minutes first. Use the Red light button here.</li>
+          <li>Tap each star you can hold steadily for a few seconds.</li>
+          <li>Record the number shown under the chart.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>What the number means</h2>
+        <table>
+          <thead><tr><th>Record</th><th>Faintest star seen</th><th>Kind of night</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Brighter than 1.5</td><td>Thick haze or thin cloud</td></tr>
+            <tr><td>2</td><td>1.5 to 2.4</td><td>Hazy, or a bright moon close by</td></tr>
+            <tr><td>3</td><td>2.5 to 3.4</td><td>Moonlit or murky suburban sky</td></tr>
+            <tr><td>4</td><td>3.5 to 4.4</td><td>Ordinary clear suburban night</td></tr>
+            <tr><td>5</td><td>4.5 to 5.4</td><td>Very good for a suburb</td></tr>
+            <tr><td>6</td><td>5.5 or fainter</td><td>Dark-sky site</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Tips</h2>
+        <ul>
+          <li>Do not judge by Betelgeuse. Its brightness changes.</li>
+          <li>Skip the nebula in the sword. It is a fuzzy patch, not a point.</li>
+          <li>Looking slightly to one side of a faint star helps, and is allowed.</li>
+          <li>Stars near the horizon are dimmed by haze. Wait until Orion is well up if you can.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <p class="note">The tilt is worked out for Lake Forest, California (33.65° N, 117.69° W) from your device's clock. Magnitudes are standard catalogue values rounded to one decimal place and entered from memory; a few faint ones could be off by a tenth, which does not change a whole-number rating. The 1 to 6 scale is the one on Astronomical League log forms.</p>
+</div>
+<script>
+const LAT=33.65, LON=-117.69, R=Math.PI/180;
+// name, RA hours, Dec degrees, magnitude, label
+const STARS=[["Betelgeuse",5.920,7.40,0.5,"Betelgeuse 0.5v"],["Rigel",5.242,-8.20,0.1,"Rigel 0.1"],["Bellatrix",5.418,6.35,1.6,"Bellatrix 1.6"],
+["Mintaka",5.533,-0.30,2.2,"2.2"],["Alnilam",5.603,-1.20,1.7,"1.7"],["Alnitak",5.680,-1.95,1.8,"1.8"],["Saiph",5.797,-9.67,2.1,"Saiph 2.1"],
+["iota",5.590,-5.92,2.8,"2.8"],["eta",5.408,-2.40,3.4,"3.4"],["Meissa",5.585,9.93,3.4,"3.4"],["pi3",4.830,6.97,3.2,"3.2"],
+["tau",5.293,-6.85,3.6,"3.6"],["pi4",4.853,5.60,3.7,"3.7"],["pi5",4.905,2.43,3.7,"3.7"],["sigma",5.645,-2.60,3.8,"3.8"],
+["mu",6.040,9.65,4.1,"4.1"],["29",5.398,-7.80,4.1,"4.1"],["o2",4.940,13.52,4.1,"4.1"],["32",5.513,5.95,4.2,"4.2"],
+["pi2",4.843,8.90,4.4,"4.4"],["nu",6.127,14.77,4.4,"4.4"],["chi1",5.907,20.28,4.4,"4.4"],["xi",6.198,14.22,4.5,"4.5"],
+["rho",5.222,2.87,4.5,"4.5"],["pi6",4.975,1.72,4.5,"4.5"],["omega",5.653,4.12,4.6,"4.6"],["ups",5.533,-7.30,4.6,"4.6"],
+["chi2",6.065,20.13,4.6,"4.6"],["pi1",4.915,10.15,4.7,"4.7"],["o1",4.875,14.25,4.7,"4.7"],["22",5.363,-0.38,4.7,"4.7"],
+["49",5.648,-7.22,4.8,"4.8"],["56",5.873,1.85,4.8,"4.8"],["psi1",5.412,1.85,4.9,"4.9"],["51",5.708,1.47,4.9,"4.9"],
+["23",5.380,3.55,5.0,"5.0"],["60",5.980,0.55,5.2,"5.2"],["52",5.800,6.45,5.3,"5.3"]];
+const LINES=[["Betelgeuse","Bellatrix"],["Betelgeuse","Alnitak"],["Bellatrix","Mintaka"],["Mintaka","Alnilam"],["Alnilam","Alnitak"],["Alnitak","Saiph"],["Mintaka","Rigel"],["Saiph","Rigel"],["Betelgeuse","Meissa"],["Bellatrix","Meissa"]];
+const NAMES={iota:"Hatysa",eta:"η Ori",pi3:"Tabit",tau:"τ Ori",pi4:"π⁴ Ori",pi5:"π⁵ Ori",sigma:"σ Ori",mu:"μ Ori",o2:"ο² Ori",pi2:"π² Ori",nu:"ν Ori",chi1:"χ¹ Ori",xi:"ξ Ori",rho:"ρ Ori",pi6:"π⁶ Ori",omega:"ω Ori",ups:"υ Ori",chi2:"χ² Ori",pi1:"π¹ Ori",o1:"ο¹ Ori",psi1:"ψ¹ Ori"};
+const nameOf=n=>NAMES[n]||(/^\d+$/.test(n)?n+' Ori':n);
+const CORNER=new Set(["Betelgeuse","Rigel","Bellatrix","Saiph"]);
+const RA0=5.5, DEC0=4.5, S=10.6, C=220;
+const NS='http://www.w3.org/2000/svg', sky=document.getElementById('sky');
+const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const picked=new Set(); let mode='now', nums=false, LAST={};
+sky.addEventListener('click',e=>{ const pt=sky.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(sky.getScreenCTM().inverse()); let best=null,bd=22; for(const n in LAST){ const d=Math.hypot(LAST[n].x-q.x,LAST[n].y-q.y); if(d<bd){bd=d;best=n;} } if(best){ picked.has(best)?picked.delete(best):picked.add(best); draw(); } });
+
+function skyState(){ // altitude, azimuth and tilt of Orion's centre right now
+  const jd=Date.now()/86400000+2440587.5, gmst=280.46061837+360.98564736629*(jd-2451545);
+  const H=(((gmst+LON-RA0*15)%360)+540)%360-180;           // hour angle, degrees
+  const h=H*R, d=0*R, p=LAT*R;
+  const alt=Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(h))/R;
+  const az=(Math.atan2(-Math.cos(d)*Math.sin(h), Math.sin(d)*Math.cos(p)-Math.cos(d)*Math.cos(h)*Math.sin(p))/R+360)%360;
+  const q=Math.atan2(Math.sin(h), Math.tan(p)*Math.cos(d)-Math.sin(d)*Math.cos(h))/R;   // parallactic angle
+  return {H,alt,az,q};
+}
+const COMP=['north','north-northeast','northeast','east-northeast','east','east-southeast','southeast','south-southeast','south','south-southwest','southwest','west-southwest','west','west-northwest','northwest','north-northwest'];
+function draw(){
+  const st=skyState(), up=st.alt>0, rot=(mode==='now'&&up)?st.q:0, cr=Math.cos(rot*R), sr=Math.sin(rot*R);
+  const P={};
+  for(const [n,ra,dec,mag,lab] of STARS){
+    const x=-(ra-RA0)*15*Math.cos(DEC0*R)*S, y=-(dec-DEC0)*S;
+    const on=picked.has(n), name=nameOf(n), r=Math.max(1.6,6.4-mag);
+    // Label: names only for the corner stars and the stars you have tapped, unless all magnitudes are switched on.
+    const txt=nums ? (on&&!/[a-z]/i.test(lab) ? name+' '+lab : lab) : (on||CORNER.has(n) ? name : null);
+    P[n]={x:C+x*cr-y*sr, y:C+x*sr+y*cr, mag, lab:txt, on, r, rr:on?r+6:r};
+  }
+  sky.textContent='';
+  for(const [a,b] of LINES){ const A=P[a],B=P[b],d=Math.hypot(B.x-A.x,B.y-A.y),ux=(B.x-A.x)/d,uy=(B.y-A.y)/d;
+    sky.append(mk('line',{x1:A.x+ux*(A.r+3),y1:A.y+uy*(A.r+3),x2:B.x-ux*(B.r+3),y2:B.y-uy*(B.r+3),stroke:'var(--line2)','stroke-width':.7})); }
+  const boxes=Object.values(P).map(s=>[s.x-s.rr-1,s.y-s.rr-1,s.x+s.rr+1,s.y+s.rr+1]);
+  const hit=b=>b[0]<2||b[2]>438||b[1]<14||b[3]>426||boxes.some(c=>!(b[2]<c[0]||b[0]>c[2]||b[3]<c[1]||b[1]>c[3]));
+  const labels=[];
+  for(const [n,s] of Object.entries(P).sort((a,b)=>(b[1].on-a[1].on)||(a[1].mag-b[1].mag))){
+    if(!s.lab) continue;
+    const w=s.lab.length*6.9, h=13, {x,y}=s, r=s.rr;
+    const opts=[[x+r+4,y-h/2,'start'],[x-r-4-w,y-h/2,'end'],[x-w/2,y-r-4-h,'middle'],[x-w/2,y+r+3,'middle'],[x+r+2,y-r-h,'start'],[x-r-2-w,y-r-h,'end'],[x+r+2,y+r,'start'],[x-r-2-w,y+r,'end']];
+    // A tapped star always gets its name, even if it has to overlap a neighbour.
+    const ok=opts.find(([bx,by])=>!hit([bx,by,bx+w,by+h])) || (s.on && (opts.find(([bx,by])=>bx>=2&&bx+w<=438&&by>=14&&by+h<=426)||opts[0]));
+    if(ok){ const [bx,by,anc]=ok; boxes.push([bx,by,bx+w,by+h]); labels.push([anc==='start'?bx:anc==='end'?bx+w:bx+w/2, by+h/2, anc, s.lab, s.on]); }
+  }
+  for(const [n,s] of Object.entries(P)){
+    sky.append(mk('circle',{class:'st',cx:s.x,cy:s.y,r:s.r}));
+    if(picked.has(n)) sky.append(mk('circle',{class:'sel',cx:s.x,cy:s.y,r:s.r+5}));
+  }
+  for(const [x,y,anc,t,on] of labels) sky.append(mk('text',{class:on?'lab on':'lab',x,y,'text-anchor':anc,'dominant-baseline':'central'},t));
+  for(const [n,s] of Object.entries(P).sort((a,b)=>a[1].mag-b[1].mag)){
+    const c=mk('circle',{class:'hit',cx:s.x,cy:s.y,r:15,tabindex:0,role:'button','aria-label':nameOf(n)+', magnitude '+s.mag+(picked.has(n)?', marked as seen':'')});
+    const tog=()=>{picked.has(n)?picked.delete(n):picked.add(n);draw();};
+    c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
+    sky.append(c);
+  }
+  LAST=P;
+  const zen=mode==='now'&&up;
+  sky.append(mk('text',{class:'dir',x:C,y:10,'text-anchor':'middle','dominant-baseline':'central'},zen?'UP (OVERHEAD)':'NORTH'));
+  sky.append(mk('text',{class:'dir',x:C,y:433,'text-anchor':'middle','dominant-baseline':'central'},zen?'HORIZON':'SOUTH'));
+  const w=document.getElementById('where'); w.textContent='';
+  const t=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  if(up){ const b=document.createElement('b'); b.textContent=Math.round(st.alt)+'° above the horizon, toward the '+COMP[Math.round(st.az/22.5)%16]; w.append('At '+t+' Orion is ',b,'.'+(st.alt<25?' It is low, so faint stars will be dimmed.':'')); }
+  else { const hrs=((-90-st.H+360)%360)/15.04; const rise=new Date(Date.now()+hrs*3600000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); w.append('At '+t+' Orion is below the horizon. It rises in the east at about '+rise+'. The chart is shown north up.'); }
+  verdict(st);
+}
+function verdict(st){
+  const V=document.getElementById('verdict'); V.textContent='';
+  const add=(cls,txt)=>{const p=document.createElement('p'); if(cls)p.className=cls; p.textContent=txt; V.append(p); return p};
+  const mags=Object.fromEntries(STARS.map(s=>[s[0],s[3]]));
+  const seen=[...picked].filter(n=>n!=='Betelgeuse').map(n=>mags[n]);
+  if(!seen.length){ const d=document.createElement('div'); d.className='big'; d.textContent='Tap the stars you can see'; V.append(d); add('','Start with the belt and work outward to the faint ones. Your transparency rating appears here as you go.'); return; }
+  const faint=Math.max(...seen), rate=Math.max(1,Math.min(6,Math.round(faint)));
+  const missed=STARS.filter(s=>!picked.has(s[0])&&s[0]!=='Betelgeuse'&&s[3]<faint-0.25).map(s=>s[3]).sort((a,b)=>a-b);
+  const d=document.createElement('div'); d.className='big'; d.append('Record transparency '); const sp=document.createElement('span'); sp.textContent=String(rate); d.append(sp); V.append(d);
+  const KIND={1:'Thick haze or thin cloud.',2:'Hazy, or a bright moon is washing out the sky.',3:'A moonlit or murky suburban sky.',4:'An ordinary clear suburban night.',5:'Very good for a suburb.',6:'A dark-sky night.'};
+  add('','The faintest star you marked is magnitude '+faint.toFixed(1)+'. '+KIND[rate]);
+  if(missed.length){ const alt=Math.max(1,Math.min(6,Math.round(missed[0])));
+    add('warn','You left '+missed.length+' brighter star'+(missed.length>1?'s':'')+' unmarked, the brightest at magnitude '+missed[0].toFixed(1)+'. If you simply have not tapped '+(missed.length>1?'them':'it')+' yet, carry on. If you looked and could not see '+(missed.length>1?'them':'it')+', your faintest pick may have been a glimpse, and '+alt+' is the safer number.'); }
+  if(st.alt>0&&st.alt<25) add('','Orion is only '+Math.round(st.alt)+'° up, so this reading runs low. Check again when it is higher.');
+  add('','Stars marked: '+picked.size+' of '+STARS.length+'.');
+}
+const press=(id,v)=>document.getElementById(id).setAttribute('aria-pressed',v?'true':'false');
+document.getElementById('bNow').onclick=()=>{mode='now';press('bNow',true);press('bNorth',false);draw()};
+document.getElementById('bNorth').onclick=()=>{mode='north';press('bNow',false);press('bNorth',true);draw()};
+document.getElementById('bNums').onclick=()=>{nums=!nums;press('bNums',nums);draw()};
+document.getElementById('bClear').onclick=()=>{picked.clear();draw()};
+document.getElementById('night').onclick=e=>{e.currentTarget.setAttribute('aria-pressed',document.documentElement.classList.toggle('night')?'true':'false')};
+draw(); setInterval(draw,120000);
+</script>
+</body>
+</html>
